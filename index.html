@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Balım'a Günlük Notlar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #ff6b6b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px) scale(0.9); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            50% { transform: translate(-30%, -30%) rotate(180deg); }
+        }
+        
+        .header h1 {
+            font-size: 1.6em;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+            font-weight: 700;
+        }
+        
+        .header p {
+            position: relative;
+            z-index: 2;
+            opacity: 0.9;
+            font-weight: 500;
+        }
+        
+        .daily-counter {
+            background: linear-gradient(135deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+        
+        .message-area {
+            padding: 40px 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+            margin: 25px 0;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .message-icon {
+            font-size: 4.5em;
+            margin-bottom: 25px;
+            animation: heartbeat 2s ease-in-out infinite;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+        
+        .message-text {
+            font-size: 1.3em;
+            line-height: 1.7;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-weight: 500;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .message-info {
+            color: #6c757d;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 18px 25px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-spotify {
+            background: linear-gradient(135deg, #1db954, #1ed760);
+            color: white;
+            box-shadow: 0 5px 20px rgba(29, 185, 84, 0.4);
+        }
+        
+        .btn-spotify:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(29, 185, 84, 0.5);
+        }
+        
+        .spotify-player {
+            background: linear-gradient(135deg, #191414, #2c2c2c);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            display: none;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .spotify-player.active {
+            display: block;
+            animation: slideDown 0.5s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .current-track {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .track-cover {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #1db954, #1ed760);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3);
+        }
+        
+        .track-info {
+            flex: 1;
+            text-align: left;
+        }
+        
+        .track-title {
+            font-weight: 600;
+            font-size: 1.1em;
+            margin-bottom: 4px;
+        }
+        
+        .track-artist {
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+        
+        .spotify-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .control-btn {
+            background: #1db954;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .control-btn:hover {
+            background: #1ed760;
+            transform: translateY(-2px) scale(1.05);
+        }
+        
+        .spotify-status {
+            background: rgba(0,0,0,0.1);
+            padding: 10px 15px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .connected {
+            color: #1db954;
+        }
+        
+        .disconnected {
+            color: #ff6b6b;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 500;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            transform: translateX(300px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 500;
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .btn-small {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            color: white;
+            box-shadow: 0 3px 10px rgba(108, 92, 231, 0.3);
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        .btn-small:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+        }
+        
+        .btn-small:active {
+            transform: translateY(0);
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+                padding: 25px;
+            }
+            
+            .header h1 {
+                font-size: 1.4em;
+            }
+            
+            .message-text {
+                font-size: 1.1em;
+            }
+            
+            .message-area {
+                padding: 30px 20px;
+                min-height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💕 Balım'a Günlük Notlar</h1>
+            <p>Her gün sana özel bir sevgi notu</p>
+        </div>
+        
+        <div class="daily-counter" id="dailyCounter">
+            📅 Günün Notu
+        </div>
+        
+        <div class="message-area">
+            <div class="message-icon" id="messageIcon">💝</div>
+            <div class="message-text" id="messageText">
+                Sen benim en güzel şarkımın sözlerisin, kalbimin melodisisin.
+            </div>
+            <div class="message-info">
+                <span id="messageDate">Bugün</span>
+            </div>
+        </div>
+        
+        <div class="spotify-player" id="spotifyPlayer">
+            <div class="current-track">
+                <div class="track-cover" id="trackCover">🎵</div>
+                <div class="track-info">
+                    <div class="track-title" id="trackTitle">Romantik Şarkı Seçiliyor...</div>
+                    <div class="track-artist" id="trackArtist">Spotify'dan</div>
+                </div>
+            </div>
+            <div class="spotify-controls">
+                <button class="control-btn" onclick="previousTrack()">⏮️</button>
+                <button class="control-btn" id="playBtn" onclick="togglePlay()">▶️</button>
+                <button class="control-btn" onclick="nextTrack()">⏭️</button>
+                <button class="control-btn" id="shuffleBtn" onclick="toggleShuffle()">🔀</button>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-spotify" onclick="toggleSpotify()" id="mainSpotifyBtn">
+                🎵 Şarkı Çal
+            </button>
+            <div class="spotify-status" id="spotifyStatus">
+                <span class="disconnected">🔒 Spotify'a bağlanın</span>
+            </div>
+            <button class="btn-small" onclick="showRandomMessage()" id="randomBtn">
+                🔄 Farklı Not Gör
+            </button>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">
+        ✅ İşlem başarılı!
+    </div>
+
+    <script>
+        // Spotify API Konfigürasyonu
+        const SPOTIFY_CONFIG = {
+            CLIENT_ID: 'YOUR_CLIENT_ID_HERE', // Buraya Spotify Client ID'nizi yazın
+            REDIRECT_URI: window.location.origin + window.location.pathname,
+            SCOPES: 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state'
+        };
+
+        // Sevgi mesajları
+        const loveMessages = [
+            { icon: "💝", text: "Sen benim en güzel şarkımın sözlerisin, kalbimin melodisisin." },
+            { icon: "🌹", text: "Gözlerindeki ışığı gördüğüm ilk andan beri, dünyam daha parlak." },
+            { icon: "💖", text: "Her sabah gözlerimi açtığımda, senin varlığınla hayata tutunuyorum." },
+            { icon: "🌙", text: "Gecelerin en güzel rüyasısın, yıldızların en parlağısın." },
+            { icon: "🎵", text: "Kalbim senin için çalıyor, her vuruşu bir aşk şarkısı." },
+            { icon: "🌺", text: "Sen benim bahar mevsimim, hayatıma güzellik katıyorsun." },
+            { icon: "💕", text: "Seninle geçirdiğim her an, sonsuzluğun bir parçası gibi." },
+            { icon: "🦋", text: "Sen benim kalbimde uçan en güzel kelebek, ruhuma dokunuyorsun." },
+            { icon: "✨", text: "Gülüşün büyülü, beni her seferinde yeniden aşık ediyor." },
+            { icon: "🌈", text: "Sen benim hayatımın gökkuşağısın, her renginde aşk var." },
+            { icon: "🌸", text: "Senin sevgin benim için en değerli hazine, kalbimdeki çiçek." },
+            { icon: "💫", text: "Sen benim evrenimdekin en parlak yıldızsın, yolumu aydınlatıyorsun." },
+            { icon: "🔥", text: "Sen benim içimdeki ateşsin, tutkumun ve aşkımın kaynağısın." },
+            { icon: "🌟", text: "Her gece seni düşünerek uyuyorum, her sabah seninle uyanıyorum." },
+            { icon: "💐", text: "Sen benim hayatımın en güzel bahçesisin, sürekli çiçek açıyorsun." },
+            { icon: "🎀", text: "Senin sevgin benim için en güzel hediye, her gün yenileniyor." },
+            { icon: "🍃", text: "Sen benim nefesimsin, sensiz yaşayamam, seninle yaşıyorum." },
+            { icon: "🌻", text: "Sen benim güneşimsin, yüzün gördüğümde her şey güzelleşiyor." },
+            { icon: "💎", text: "Sen benim en değerli müceverimsin, paha biçilemez hazinesin." },
+            { icon: "🎶", text: "Senin adın benim en sevdiğim şarkı, sürekli dudaklarımda." },
+            { icon: "🦋", text: "Senin dokunuşun kalbimde binlerce kelebek uçuruyor." },
+            { icon: "🌹", text: "Sen benim aşk bahçemde açan en güzel gül, en hoş kokunun sahibi." },
+            { icon: "💝", text: "Her günü seninle geçirmek benim için en büyük armağan." },
+            { icon: "✨", text: "Senin gözlerindeki parıltı benim evrenimin en parlak ışığı." },
+            { icon: "🎵", text: "Kalbimin ritmi senin adınla uyumlu, sen benim müziğimsin." },
+            { icon: "🌺", text: "Sen benim ruhuma değen en nazik esinti, en tatlı rüzgar." },
+            { icon: "💖", text: "Senin sevgin benim kalbimdeki en güzel duygu, en saf his." },
+            { icon: "🌈", text: "Sen benim hayatımın renklerini getiren sanatçı, en güzel tablo." },
+            { icon: "🌸", text: "Seninle olan aşkımız en güzel hikaye, en romantik masal." },
+            { icon: "💫", text: "Sen benim yıldızlarımın en parlağı, gecelerimde ışık saçan." },
+            { icon: "🔥", text: "Senin aşkın benim içimde yanar, hiç sönmeyen bir alev." },
+            { icon: "🌊", text: "Senin sevgin okyanus gibi derin, sonsuz ve berrak." },
+            { icon: "🌟", text: "Her sabah senin hayalinle uyanıyorum, sen benim ilk düşüncem." },
+            { icon: "💐", text: "Sen benim hayatımın en güzel çiçeği, her mevsim açan." },
+            { icon: "🎀", text: "Senin sevgin benim için en özel armağan, her gün keşfettiğim." },
+            { icon: "🍃", text: "Sen benim soluk alışımsın, seninle nefes alıyorum." },
+            { icon: "🌻", text: "Sen benim güneş ışığımsın, her gün enerjimi sen veriyorsun." },
+            { icon: "💎", text: "Senin kalbine sahip olmak en büyük zenginlik, en değerli miras." },
+            { icon: "🎶", text: "Senin sesini duymak benim için en güzel melodi, en tatlı müzik." },
+            { icon: "🌙", text: "Gecenin sessizliğinde bile senin varlığını hissediyorum yanımda." },
+            { icon: "🦋", text: "Senin sevginle güzelleşiyorum, daha iyi biri oluyorum." },
+            { icon: "🌹", text: "Sen benim aşk şairimsin, kalbimdeki en güzel dizelerin yaratıcısı." },
+            { icon: "💝", text: "Seninle geçen her saniye benim için paha biçilmez, çok değerli." },
+            { icon: "✨", text: "Sen benim mucizem, hayatıma getirdiğin büyülü değişim." },
+            { icon: "🎵", text: "Senin kalbin benimkiyle aynı ritimde atıyor, mükemmel armoni." },
+            { icon: "🌺", text: "Sen benim huzurum, yanında kendimi evimde hissediyorum." },
+            { icon: "💖", text: "Senin aşkın benim kalbimde yaşayan en güzel duygu, en saf sevgi." },
+            { icon: "🌈", text: "Sen benim umutlarımın rengarenk gökkuşağısın, her renginde hayal." },
+            { icon: "🌸", text: "Senin gülüşün baharın gelişini müjdeliyor, kalbimde çiçekler açıyor." },
+            { icon: "💫", text: "Sen benim kaderimin en güzel yazılışısın, en doğru seçimi." },
+            { icon: "🔥", text: "Senin bakışların benim ruhumu tutuşturuyor, içimi ısıtıyor." }
+        ];
+
+        // Romantik Spotify playlist'leri
+        const romanticPlaylists = [
+            { name: "Aşk Şarkıları 💕", uri: "spotify:playlist:37i9dQZF1DX0XUsuxWHRQd" },
+            { name: "Love Songs 💖", uri: "spotify:playlist:37i9dQZF1DX0XUfTFmNBRM" },
+            { name: "Slow Romantic 🌙", uri: "spotify:playlist:37i9dQZF1DX6VDO8a6cQME" },
+            { name: "Turkish Love 🇹🇷", uri: "spotify:playlist:37i9dQZF1DX4UtSsGT1Sbe" }
+        ];
+
+        // Uygulama durumu
+        let appState = {
+            currentMessageIndex: 0,
+            todaysMessage: null,
+            lastMessageDate: null,
+            spotifyConnected: false,
+            spotifyPlayer: null,
+            deviceId: null,
+            accessToken: null,
+            currentTrack: null,
+            isPlaying: false,
+            isShuffled: false,
+            usedMessages: []
+        };
+
+        // Sayfa yüklendiğinde başlat
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('💕 Gerçek Spotify kontrolü ile başlatılıyor...');
+            initializeApp();
+            checkSpotifyAuth();
+        });
+
+        // Uygulamayı başlat
+        function initializeApp() {
+            loadTodaysMessage();
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            console.log('✅ Uygulama hazır');
+        }
+
+        // Spotify Authentication Kontrolü
+        function checkSpotifyAuth() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            
+            if (code) {
+                exchangeCodeForToken(code);
+            } else {
+                const storedToken = sessionStorage.getItem('spotify_access_token');
+                if (storedToken) {
+                    appState.accessToken = storedToken;
+                    initializeSpotifyPlayer();
+                }
+            }
+        }
+
+        // Authorization Code'u Token ile değiştir
+        function exchangeCodeForToken(code) {
+            const body = new URLSearchParams({
+                grant_type: 'authorization_code',
+                code: code,
+                redirect_uri: SPOTIFY_CONFIG.REDIRECT_URI,
+                client_id: SPOTIFY_CONFIG.CLIENT_ID
+            });
+
+            fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: body
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.access_token) {
+                    appState.accessToken = data.access_token;
+                    sessionStorage.setItem('spotify_access_token', data.access_token);
+                    
+                    // URL'den code parametresini temizle
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                    
+                    initializeSpotifyPlayer();
+                } else {
+                    console.error('Token alınamadı:', data);
+                    showToast('❌ Spotify bağlantısı başarısız');
+                }
+            })
+            .catch(error => {
+                console.error('Token hatası:', error);
+                showToast('❌ Spotify bağlantı hatası');
+            });
+        }
+
+        // Spotify Player'ı başlat
+        function initializeSpotifyPlayer() {
+            if (!window.Spotify) {
+                loadSpotifySDK(() => initializeSpotifyPlayer());
+                return;
+            }
+
+            const player = new window.Spotify.Player({
+                name: 'Balım\'a Notlar Player',
+                getOAuthToken: cb => { cb(appState.accessToken); },
+                volume: 0.7
+            });
+
+            // Player event listeners
+            player.addListener('ready', ({ device_id }) => {
+                console.log('Spotify Player hazır:', device_id);
+                appState.deviceId = device_id;
+                appState.spotifyPlayer = player;
+                appState.spotifyConnected = true;
+                updateSpotifyUI(true);
+                showToast('🎵 Spotify başarıyla bağlandı!');
+            });
+
+            player.addListener('not_ready', ({ device_id }) => {
+                console.log('Device offline:', device_id);
+                appState.spotifyConnected = false;
+                updateSpotifyUI(false);
+            });
+
+            player.addListener('player_state_changed', (state) => {
+                if (state) {
+                    appState.isPlaying = !state.paused;
+                    appState.currentTrack = state.track_window.current_track;
+                    updateCurrentTrack(state.track_window.current_track);
+                    updatePlayButton();
+                }
+            });
+
+            // Player'ı bağlan
+            player.connect().then(success => {
+                if (success) {
+                    console.log('Spotify Player başarıyla bağlandı');
+                } else {
+                    console.error('Spotify Player bağlantısı başarısız');
+                    showToast('❌ Spotify Player bağlanamadı');
+                }
+            });
+        }
+
+        // Spotify SDK'yı yükle
+        function loadSpotifySDK(callback) {
+            if (document.querySelector('script[src*="spotify-player"]')) {
+                callback();
+                return;
+            }
+
+            window.onSpotifyWebPlaybackSDKReady = callback;
+            
+            const script = document.createElement('script');
+            script.src = 'https://sdk.scdn.co/spotify-player.js';
+            script.async = true;
+            document.head.appendChild(script);
+        }
+
+        // Bugünün mesajını yükle
+        function loadTodaysMessage() {
+            const today = new Date().toDateString();
+            
+            if (appState.lastMessageDate === today && appState.todaysMessage) {
+                displayMessage(appState.todaysMessage);
+                return;
+            }
+            
+            const randomIndex = Math.floor(Math.random() * loveMessages.length);
+            const selectedMessage = loveMessages[randomIndex];
+            
+            appState.currentMessageIndex = randomIndex;
+            appState.todaysMessage = selectedMessage;
+            appState.lastMessageDate = today;
+            
+            displayMessage(selectedMessage);
+        }
+
+        // Mesajı göster
+        function displayMessage(message) {
+            document.getElementById('messageIcon').textContent = message.icon;
+            document.getElementById('messageText').textContent = message.text;
+        }
+
+        // Tarih güncelle
+        function updateDateTime() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            const timeString = now.toLocaleDateString('tr-TR', options);
+            document.getElementById('messageDate').textContent = timeString;
+        }
+
+        // Spotify toggle
+        function toggleSpotify() {
+            if (!appState.spotifyConnected) {
+                if (SPOTIFY_CONFIG.CLIENT_ID === 'YOUR_CLIENT_ID_HERE') {
+                    showToast('⚠️ Önce Spotify Client ID ayarlayın!');
+                    alert('Spotify entegrasyonu için:\n\n1. developer.spotify.com\'a gidin\n2. Uygulama oluşturun\n3. Client ID\'yi koda ekleyin\n\nDetayları Discord/WhatsApp\'tan göndereceğim!');
+                    return;
+                }
+                authenticateSpotify();
+            } else {
+                disconnectSpotify();
+            }
+        }
+
+        // Spotify Authentication
+        function authenticateSpotify() {
+            const authUrl = `https://accounts.spotify.com/authorize?` +
+                `client_id=${SPOTIFY_CONFIG.CLIENT_ID}&` +
+                `response_type=code&` +
+                `redirect_uri=${encodeURIComponent(SPOTIFY_CONFIG.REDIRECT_URI)}&` +
+                `scope=${encodeURIComponent(SPOTIFY_CONFIG.SCOPES)}`;
+            
+            window.location.href = authUrl;
+        }
+
+        // Spotify UI güncelle
+        function updateSpotifyUI(connected) {
+            const statusElement = document.getElementById('spotifyStatus');
+            const playerElement = document.getElementById('spotifyPlayer');
+            const mainButton = document.getElementById('mainSpotifyBtn');
+            
+            if (connected) {
+                statusElement.innerHTML = '<span class="connected">🎵 Spotify Bağlandı - Gerçek Kontrol</span>';
+                playerElement.classList.add('active');
+                mainButton.textContent = '🔌 Bağlantıyı Kes';
+            } else {
+                statusElement.innerHTML = '<span class="disconnected">🔒 Spotify\'a bağlanın</span>';
+                playerElement.classList.remove('active');
+                mainButton.textContent = '🎵 Şarkı Çal';
+            }
+        }
+
+        // Mevcut şarkıyı güncelle
+        function updateCurrentTrack(track) {
+            if (track) {
+                document.getElementById('trackTitle').textContent = track.name;
+                document.getElementById('trackArtist').textContent = track.artists[0].name;
+                
+                if (track.album.images[0]) {
+                    const trackCover = document.getElementById('trackCover');
+                    trackCover.style.backgroundImage = `url(${track.album.images[0].url})`;
+                    trackCover.style.backgroundSize = 'cover';
+                    trackCover.textContent = '';
+                }
+            }
+        }
+
+        // Play butonunu güncelle
+        function updatePlayButton() {
+            const playBtn = document.getElementById('playBtn');
+            playBtn.textContent = appState.isPlaying ? '⏸️' : '▶️';
+        }
+
+        // Spotify bağlantısını kes
+        function disconnectSpotify() {
+            if (appState.spotifyPlayer) {
+                appState.spotifyPlayer.disconnect();
+            }
+            
+            appState.spotifyConnected = false;
+            appState.spotifyPlayer = null;
+            appState.deviceId = null;
+            appState.currentTrack = null;
+            appState.isPlaying = false;
+            
+            sessionStorage.removeItem('spotify_access_token');
+            updateSpotifyUI(false);
+            showToast('🔌 Spotify bağlantısı kesildi');
+        }
+
+        // Gerçek Müzik Kontrolleri
+        function togglePlay() {
+            if (!appState.spotifyConnected) {
+                showToast('❌ Önce Spotify\'a bağlanın');
+                return;
+            }
+
+            if (appState.isPlaying) {
+                fetch(`https://api.spotify.com/v1/me/player/pause`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${appState.accessToken}`
+                    }
+                }).then(() => {
+                    showToast('⏸️ Müzik durduruldu');
+                }).catch(err => {
+                    appState.spotifyPlayer.pause();
+                    showToast('⏸️ Müzik durduruldu');
+                });
+            } else {
+                fetch(`https://api.spotify.com/v1/me/player/play`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${appState.accessToken}`
+                    }
+                }).then(() => {
+                    showToast('▶️ Müzik başlatıldı');
+                }).catch(err => {
+                    appState.spotifyPlayer.resume();
+                    showToast('▶️ Müzik başlatıldı');
+                });
+            }
+        }
+
+        function previousTrack() {
+            if (!appState.spotifyConnected) {
+                showToast('❌ Önce Spotify\'a bağlanın');
+                return;
+            }
+
+            fetch(`https://api.spotify.com/v1/me/player/previous`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${appState.accessToken}`
+                }
+            }).then(() => {
+                showToast('⏮️ Önceki şarkı');
+            }).catch(err => {
+                appState.spotifyPlayer.previousTrack();
+                showToast('⏮️ Önceki şarkı');
+            });
+        }
+
+        function nextTrack() {
+            if (!appState.spotifyConnected) {
+                showToast('❌ Önce Spotify\'a bağlanın');
+                return;
+            }
+
+            fetch(`https://api.spotify.com/v1/me/player/next`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${appState.accessToken}`
+                }
+            }).then(() => {
+                showToast('⏭️ Sonraki şarkı');
+            }).catch(err => {
+                appState.spotifyPlayer.nextTrack();
+                showToast('⏭️ Sonraki şarkı');
+            });
+        }
+
+        function toggleShuffle() {
+            if (!appState.spotifyConnected) {
+                showToast('❌ Önce Spotify\'a bağlanın');
+                return;
+            }
+
+            appState.isShuffled = !appState.isShuffled;
+            
+            fetch(`https://api.spotify.com/v1/me/player/shuffle?state=${appState.isShuffled}`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${appState.accessToken}`
+                }
+            }).then(() => {
+                const shuffleBtn = document.getElementById('shuffleBtn');
+                shuffleBtn.style.backgroundColor = appState.isShuffled ? '#ff6b6b' : '#1db954';
+                showToast(appState.isShuffled ? '🔀 Karıştır açık' : '🔀 Karıştır kapalı');
+            }).catch(err => {
+                showToast('❌ Karıştır ayarlanamadı');
+            });
+        }
+
+        // Romantik playlist başlat
+        function playRomanticPlaylist() {
+            if (!appState.spotifyConnected) {
+                showToast('❌ Önce Spotify\'a bağlanın');
+                return;
+            }
+
+            const randomPlaylist = romanticPlaylists[Math.floor(Math.random() * romanticPlaylists.length)];
+            
+            fetch(`https://api.spotify.com/v1/me/player/play`, {
+                method: 'PUT',
+                headers: {
+                    'Authorization': `Bearer ${appState.accessToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    context_uri: randomPlaylist.uri,
+                    device_id: appState.deviceId
+                })
+            }).then(() => {
+                showToast(`🎵 ${randomPlaylist.name} başlatıldı`);
+            }).catch(err => {
+                console.error('Playlist başlatma hatası:', err);
+                showToast('❌ Playlist başlatılamadı');
+            });
+        }
+
+        // Toast göster
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Rastgele mesaj göster
+        function showRandomMessage() {
+            let availableMessages = loveMessages.filter((msg, index) => 
+                index !== appState.currentMessageIndex
+            );
+            
+            const randomIndex = Math.floor(Math.random() * availableMessages.length);
+            const selectedMessage = availableMessages[randomIndex];
+            const originalIndex = loveMessages.indexOf(selectedMessage);
+            
+            appState.currentMessageIndex = originalIndex;
+            displayMessage(selectedMessage);
+            showToast('💕 Yeni sevgi notu!');
+        }
+
+        // Touch olayları
+        let startY = 0;
+        let endY = 0;
+        
+        document.addEventListener('touchstart', function(e) {
+            startY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', function(e) {
+            endY = e.changedTouches[0].clientY;
+            
+            if (startY - endY > 100) {
+                showToast('👆 "Farklı Not Gör" butonunu kullanın');
+            }
+        });
+
+        console.log('🎵 Balım\'a Notlar - Gerçek Spotify Kontrolü v6.0 hazır!');
+    </script>💐", text: "Sen benim hayatımın en güzel çiçeği, her mevsim açan." },
+            { icon: "🎀", text: "Senin sevgin benim için en özel armağan, her gün keşfettiğim." },
+            { icon: "🍃", text: "Sen benim soluk alışımsın, seninle nefes alıyorum." },
+            { icon: "🌻", text: "Sen benim güneş ışığımsın, her gün enerjimi sen veriyorsun." },
+            { icon: "💎", text: "Senin kalbine sahip olmak en büyük zenginlik, en değerli miras." },
+            { icon: "🎶", text: "Senin sesini duymak benim için en güzel melodi, en tatlı müzik." },
+            { icon: "🌙", text: "Gecenin sessizliğinde bile senin varlığını hissediyorum yanımda." },
+            { icon: "🦋", text: "Senin sevginle güzelleşiyorum, daha iyi biri oluyorum." },
+            { icon: "🌹", text: "Sen benim aşk şairimsin, kalbimdeki en güzel dizelerin yaratıcısı." },
+            { icon: "💝", text: "Seninle geçen her saniye benim için paha biçilmez, çok değerli." },
+            { icon: "✨", text: "Sen benim mucizem, hayatıma getirdiğin büyülü değişim." },
+            { icon: "🎵", text: "Senin kalbin benimkiyle aynı ritimde atıyor, mükemmel armoni." },
+            { icon: "🌺", text: "Sen benim huzurum, yanında kendimi evimde hissediyorum." },
+            { icon: "💖", text: "Senin aşkın benim kalbimde yaşayan en güzel duygu, en saf sevgi." },
+            { icon: "🌈", text: "Sen benim umutlarımın rengarenk gökkuşağısın, her renginde hayal." },
+            { icon: "🌸", text: "Senin gülüşün baharın gelişini müjdeliyor, kalbimde çiçekler açıyor." },
+            { icon: "💫", text: "Sen benim kaderimin en güzel yazılışısın, en doğru seçimi." },
+            { icon: "🔥", text: "Senin bakışların benim ruhumu tutuşturuyor, içimi ısıtıyor." }
+        ];
+
+        // Spotify playlist'leri
+        const romanticPlaylists = [
+            {
+                name: "Aşk Şarkıları 💕",
+                uri: "spotify:playlist:37i9dQZF1DX0XUsuxWHRQd",
+                description: "En romantik Türkçe şarkılar"
+            },
+            {
+                name: "Love Songs 💖", 
+                uri: "spotify:playlist:37i9dQZF1DX0XUfTFmNBRM",
+                description: "Timeless love classics"
+            },
+            {
+                name: "Slow Romantic 🌙",
+                uri: "spotify:playlist:37i9dQZF1DX6VDO8a6cQME", 
+                description: "Yavaş ve romantik parçalar"
+            }
+        ];
+
+        // Uygulama durumu
+        let appState = {
+            currentMessageIndex: 0,
+            todaysMessage: null,
+            lastMessageDate: null,
+            spotifyConnected: false,
+            currentPlaylist: null,
+            isPlaying: false,
+            usedMessages: []
+        };
+
+        // Sayfa yüklendiğinde başlat
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('💕 Günlük sevgi notları başlatılıyor...');
+            initializeApp();
+        });
+
+        // Uygulamayı başlat
+        function initializeApp() {
+            loadTodaysMessage();
+            updateDateTime();
+            setInterval(updateDateTime, 60000);
+            console.log('✅ Uygulama hazır');
+        }
+
+        // Bugünün mesajını yükle
+        function loadTodaysMessage() {
+            const today = new Date().toDateString();
+            
+            if (appState.lastMessageDate === today && appState.todaysMessage) {
+                displayMessage(appState.todaysMessage);
+                return;
+            }
+            
+            // Yeni mesaj seç
+            const randomIndex = Math.floor(Math.random() * loveMessages.length);
+            const selectedMessage = loveMessages[randomIndex];
+            
+            appState.currentMessageIndex = randomIndex;
+            appState.todaysMessage = selectedMessage;
+            appState.lastMessageDate = today;
+            
+            displayMessage(selectedMessage);
+        }
+
+        // Mesajı göster
+        function displayMessage(message) {
+            document.getElementById('messageIcon').textContent = message.icon;
+            document.getElementById('messageText').textContent = message.text;
+        }
+
+        // Tarih güncelle
+        function updateDateTime() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            const timeString = now.toLocaleDateString('tr-TR', options);
+            document.getElementById('messageDate').textContent = timeString;
+        }
+
+        // Spotify toggle
+        function toggleSpotify() {
+            if (!appState.spotifyConnected) {
+                connectSpotify();
+            } else {
+                disconnectSpotify();
+            }
+        }
+
+        // Spotify'a bağlan
+        function connectSpotify() {
+            const randomPlaylist = romanticPlaylists[Math.floor(Math.random() * romanticPlaylists.length)];
+            const spotifyUrl = `https://open.spotify.com/playlist/${randomPlaylist.uri.split(':')[2]}`;
+            
+            // Mobile check
+            const isMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+            
+            if (isMobile) {
+                window.location.href = randomPlaylist.uri;
+                setTimeout(() => {
+                    window.open(spotifyUrl, '_blank');
+                }, 2000);
+            } else {
+                window.open(spotifyUrl, '_blank');
+            }
+            
+            // UI güncelle
+            appState.spotifyConnected = true;
+            appState.currentPlaylist = randomPlaylist;
+            updateSpotifyUI(true);
+            showToast(`🎵 ${randomPlaylist.name} açılıyor...`);
+        }
+
+        // Spotify UI güncelle
+        function updateSpotifyUI(connected) {
+            const statusElement = document.getElementById('spotifyStatus');
+            const playerElement = document.getElementById('spotifyPlayer');
+            const mainButton = document.getElementById('mainSpotifyBtn');
+            
+            if (connected) {
+                statusElement.innerHTML = '<span class="connected">🎵 Spotify Bağlandı</span>';
+                playerElement.classList.add('active');
+                mainButton.textContent = '🔌 Bağlantıyı Kes';
+                
+                if (appState.currentPlaylist) {
+                    document.getElementById('trackTitle').textContent = appState.currentPlaylist.name;
+                    document.getElementById('trackArtist').textContent = appState.currentPlaylist.description;
+                }
+            } else {
+                statusElement.innerHTML = '<span class="disconnected">🔒 Spotify\'a bağlanın</span>';
+                playerElement.classList.remove('active');
+                mainButton.textContent = '🎵 Şarkı Çal';
+            }
+        }
+
+        // Spotify bağlantısını kes
+        function disconnectSpotify() {
+            appState.spotifyConnected = false;
+            appState.currentPlaylist = null;
+            appState.isPlaying = false;
+            updateSpotifyUI(false);
+            showToast('🔌 Bağlantı kesildi');
+        }
+
+        // Müzik kontrolleri
+        function togglePlay() {
+            if (appState.spotifyConnected) {
+                appState.isPlaying = !appState.isPlaying;
+                document.getElementById('playBtn').textContent = appState.isPlaying ? '⏸️' : '▶️';
+                showToast(appState.isPlaying ? '🎵 Çalıyor' : '⏸️ Durduruldu');
+            }
+        }
+
+        function previousTrack() {
+            if (appState.spotifyConnected) {
+                showToast('⏮️ Önceki şarkı');
+            }
+        }
+
+        function nextTrack() {
+            if (appState.spotifyConnected) {
+                showToast('⏭️ Sonraki şarkı');
+            }
+        }
+
+        function toggleShuffle() {
+            if (appState.spotifyConnected) {
+                const shuffleBtn = document.getElementById('shuffleBtn');
+                const isShuffled = shuffleBtn.style.backgroundColor === 'rgb(255, 107, 107)';
+                shuffleBtn.style.backgroundColor = isShuffled ? '#1db954' : '#ff6b6b';
+                showToast(isShuffled ? '🔀 Karıştır kapalı' : '🔀 Karıştır açık');
+            }
+        }
+
+        // Toast göster
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Touch olayları - sadece kaydırma feedback'i
+        let startY = 0;
+        let endY = 0;
+        
+        document.addEventListener('touchstart', function(e) {
+            startY = e.touches[0].clientY;
+        });
+        
+        document.addEventListener('touchend', function(e) {
+            endY = e.changedTouches[0].clientY;
+            
+            if (startY - endY > 100) {
+                showToast('👆 "Farklı Not Gör" butonunu kullanın');
+            }
+        });
+
+        // Rastgele mesaj göster
+        function showRandomMessage() {
+            let availableMessages = loveMessages.filter((msg, index) => 
+                index !== appState.currentMessageIndex
+            );
+            
+            const randomIndex = Math.floor(Math.random() * availableMessages.length);
+            const selectedMessage = availableMessages[randomIndex];
+            const originalIndex = loveMessages.indexOf(selectedMessage);
+            
+            appState.currentMessageIndex = originalIndex;
+            displayMessage(selectedMessage);
+            showToast('💕 Yeni sevgi notu!');
+        }
+
+        console.log('💕 Balım\'a Günlük Notlar v5.0 - Sorunsuz çalışıyor!');
+    </script>
+</body>
+</html>
